@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMC Backtester - Indian Stock Market</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .upload-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .file-input {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        input[type="file"] {
+            padding: 10px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            flex: 1;
+        }
+        
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .control-group {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .control-group h3 {
+            margin-bottom: 15px;
+            color: #495057;
+            font-size: 1.2em;
+        }
+        
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        label {
+            flex: 1;
+            font-weight: 500;
+            color: #495057;
+        }
+        
+        input[type="number"], select {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            width: 100px;
+            background: white;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .results-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+        
+        .trades-table {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .trades-table h3 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            margin: 0;
+        }
+        
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            position: sticky;
+            top: 0;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .profit {
+            color: #28a745;
+            font-weight: bold;
+        }
+        
+        .loss {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .log-section {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: monospace;
+        }
+        
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        
+        .log-info {
+            color: #3498db;
+        }
+        
+        .log-success {
+            color: #27ae60;
+        }
+        
+        .log-warning {
+            color: #f39c12;
+        }
+        
+        .log-error {
+            color: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 SMC Backtester - Indian Stock Market</h1>
+        
+        <div class="upload-section">
+            <h2>📈 Upload Stock Data</h2>
+            <div class="file-input">
+                <input type="file" id="csvFile" accept=".csv" />
+                <button onclick="loadCSV()">Load Data</button>
+            </div>
+            <p>Expected format: Date,Close,High,Low,Open,Volume</p>
+        </div>
+        
+        <div class="controls">
+            <div class="control-group">
+                <h3>💰 Position Sizing</h3>
+                <div class="control-row">
+                    <label>Initial Capital (₹):</label>
+                    <input type="number" id="initialCapital" value="100000" min="1000">
+                </div>
+                <div class="control-row">
+                    <label>Risk Per Trade (%):</label>
+                    <input type="number" id="riskPerTrade" value="2" min="0.1" max="10" step="0.1">
+                </div>
+                <div class="control-row">
+                    <label>Max Positions:</label>
+                    <input type="number" id="maxPositions" value="3" min="1" max="10">
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>📊 SMC Parameters</h3>
+                <div class="control-row">
+                    <label>Structure Period:</label>
+                    <input type="number" id="structurePeriod" value="20" min="5" max="100">
+                </div>
+                <div class="control-row">
+                    <label>BOS Confirmation:</label>
+                    <input type="number" id="bosConfirmation" value="5" min="1" max="20">
+                </div>
+                <div class="control-row">
+                    <label>OB Strength:</label>
+                    <input type="number" id="obStrength" value="3" min="1" max="10">
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>🎯 Risk Management</h3>
+                <div class="control-row">
+                    <label>Stop Loss (%):</label>
+                    <input type="number" id="stopLoss" value="2" min="0.5" max="10" step="0.1">
+                </div>
+                <div class="control-row">
+                    <label>Take Profit (%):</label>
+                    <input type="number" id="takeProfit" value="4" min="1" max="20" step="0.1">
+                </div>
+                <div class="control-row">
+                    <label>Trailing Stop (%):</label>
+                    <input type="number" id="trailingStop" value="1" min="0.1" max="5" step="0.1">
+                </div>
+            </div>
+            
+            <div class="control-group">
+                <h3>⚡ Execution</h3>
+                <div class="control-row">
+                    <label>Strategy:</label>
+                    <select id="strategy">
+                        <option value="bos">Break of Structure</option>
+                        <option value="ob">Order Block</option>
+                        <option value="fvg">Fair Value Gap</option>
+                        <option value="combined">Combined SMC</option>
+                    </select>
+                </div>
+                <div class="control-row">
+                    <label>Entry Type:</label>
+                    <select id="entryType">
+                        <option value="next_open">Next Candle Open</option>
+                        <option value="limit">Limit Order</option>
+                    </select>
+                </div>
+                <button onclick="runBacktest()" style="width: 100%; margin-top: 20px;">🚀 Run Backtest</button>
+            </div>
+        </div>
+        
+        <div id="results" class="results-section">
+            <h2>📊 Backtest Results</h2>
+            <div id="statsGrid" class="stats-grid"></div>
+            <div id="tradesTable" class="trades-table"></div>
+        </div>
+        
+        <div id="logSection" class="log-section">
+            <h3>📋 Execution Log</h3>
+            <div id="logContainer"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
+    <script>
+        let stockData = [];
+        let backtestResults = {
+            trades: [],
+            stats: {},
+            equity: []
+        };
+        
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+        
+        function loadCSV() {
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                log('Please select a CSV file', 'warning');
+                return;
+            }
+            
+            log('Loading CSV file...', 'info');
+            
+            Papa.parse(file, {
+                header: true,
+                skipEmptyLines: true,
+                dynamicTyping: true,
+                complete: function(results) {
+                    if (results.errors.length > 0) {
+                        log(`CSV parsing errors: ${results.errors.length}`, 'error');
+                        return;
+                    }
+                    
+                    stockData = results.data.map(row => ({
+                        date: new Date(row.Date),
+                        open: parseFloat(row.Open),
+                        high: parseFloat(row.High),
+                        low: parseFloat(row.Low),
+                        close: parseFloat(row.Close),
+                        volume: parseInt(row.Volume)
+                    })).filter(row => !isNaN(row.open) && !isNaN(row.high) && !isNaN(row.low) && !isNaN(row.close));
+                    
+                    stockData.sort((a, b) => a.date - b.date);
+                    
+                    log(`Loaded ${stockData.length} candles`, 'success');
+                    log(`Date range: ${stockData[0].date.toDateString()} to ${stockData[stockData.length-1].date.toDateString()}`, 'info');
+                }
+            });
+        }
+        
+        function findStructureBreak(data, index, period) {
+            if (index < period) return null;
+            
+            let highs = [];
+            let lows = [];
+            
+            for (let i = index - period; i < index; i++) {
+                highs.push(data[i].high);
+                lows.push(data[i].low);
+            }
+            
+            const prevHigh = Math.max(...highs);
+            const prevLow = Math.min(...lows);
+            
+            const currentCandle = data[index];
+            
+            if (currentCandle.close > prevHigh) {
+                return { type: 'bullish', level: prevHigh };
+            } else if (currentCandle.close < prevLow) {
+                return { type: 'bearish', level: prevLow };
+            }
+            
+            return null;
+        }
+        
+        function findOrderBlock(data, index, strength) {
+            if (index < strength + 1) return null;
+            
+            const currentCandle = data[index];
+            let strongMove = false;
+            
+            // Check for strong move in previous candles
+            for (let i = index - strength; i < index; i++) {
+                const bodySize = Math.abs(data[i].close - data[i].open);
+                const range = data[i].high - data[i].low;
+                
+                if (bodySize > range * 0.7) {
+                    strongMove = true;
+                    break;
+                }
+            }
+            
+            if (strongMove) {
+                const obCandle = data[index - 1];
+                return {
+                    type: obCandle.close > obCandle.open ? 'bullish' : 'bearish',
+                    high: obCandle.high,
+                    low: obCandle.low,
+                    close: obCandle.close,
+                    open: obCandle.open
+                };
+            }
+            
+            return null;
+        }
+        
+        function findFairValueGap(data, index) {
+            if (index < 2) return null;
+            
+            const candle1 = data[index - 2];
+            const candle2 = data[index - 1];
+            const candle3 = data[index];
+            
+            // Bullish FVG
+            if (candle1.high < candle3.low && candle2.close > candle2.open) {
+                return {
+                    type: 'bullish',
+                    high: candle3.low,
+                    low: candle1.high
+                };
+            }
+            
+            // Bearish FVG
+            if (candle1.low > candle3.high && candle2.close < candle2.open) {
+                return {
+                    type: 'bearish',
+                    high: candle1.low,
+                    low: candle3.high
+                };
+            }
+            
+            return null;
+        }
+        
+        function calculatePositionSize(capital, riskPercent, entryPrice, stopPrice) {
+            const riskAmount = capital * (riskPercent / 100);
+            const priceRisk = Math.abs(entryPrice - stopPrice);
+            const quantity = Math.floor(riskAmount / priceRisk);
+            return Math.max(1, quantity);
+        }
+        
+        function runBacktest() {
+            if (stockData.length === 0) {
+                log('Please load CSV data first', 'warning');
+                return;
+            }
+            
+            log('Starting backtest...', 'info');
+            
+            const params = {
+                initialCapital: parseFloat(document.getElementById('initialCapital').value),
+                riskPerTrade: parseFloat(document.getElementById('riskPerTrade').value),
+                maxPositions: parseInt(document.getElementById('maxPositions').value),
+                structurePeriod: parseInt(document.getElementById('structurePeriod').value),
+                bosConfirmation: parseInt(document.getElementById('bosConfirmation').value),
+                obStrength: parseInt(document.getElementById('obStrength').value),
+                stopLoss: parseFloat(document.getElementById('stopLoss').value),
+                takeProfit: parseFloat(document.getElementById('takeProfit').value),
+                trailingStop: parseFloat(document.getElementById('trailingStop').value),
+                strategy: document.getElementById('strategy').value,
+                entryType: document.getElementById('entryType').value
+            };
+            
+            let capital = params.initialCapital;
+            let positions = [];
+            let trades = [];
+            let equity = [{ date: stockData[0].date, value: capital }];
+            
+            for (let i = 1; i < stockData.length; i++) {
+                const currentCandle = stockData[i];
+                
+                // Check existing positions for exits
+                for (let j = positions.length - 1; j >= 0; j--) {
+                    const pos = positions[j];
+                    let exitPrice = null;
+                    let exitReason = '';
+                    
+                    if (pos.type === 'long') {
+                        // Check stop loss
+                        if (currentCandle.low <= pos.stopLoss) {
+                            exitPrice = pos.stopLoss;
+                            exitReason = 'Stop Loss';
+                        }
+                        // Check take profit
+                        else if (currentCandle.high >= pos.takeProfit) {
+                            exitPrice = pos.takeProfit;
+                            exitReason = 'Take Profit';
+                        }
+                        // Update trailing stop
+                        else {
+                            const newStop = currentCandle.high - (currentCandle.high * params.trailingStop / 100);
+                            if (newStop > pos.stopLoss) {
+                                pos.stopLoss = newStop;
+                            }
+                        }
+                    } else {
+                        // Check stop loss
+                        if (currentCandle.high >= pos.stopLoss) {
+                            exitPrice = pos.stopLoss;
+                            exitReason = 'Stop Loss';
+                        }
+                        // Check take profit
+                        else if (currentCandle.low <= pos.takeProfit) {
+                            exitPrice = pos.takeProfit;
+                            exitReason = 'Take Profit';
+                        }
+                        // Update trailing stop
+                        else {
+                            const newStop = currentCandle.low + (currentCandle.low * params.trailingStop / 100);
+                            if (newStop < pos.stopLoss) {
+                                pos.stopLoss = newStop;
+                            }
+                        }
+                    }
+                    
+                    if (exitPrice) {
+                        const pnl = pos.type === 'long' ? 
+                            (exitPrice - pos.entryPrice) * pos.quantity :
+                            (pos.entryPrice - exitPrice) * pos.quantity;
+                        
+                        capital += pnl;
+                        
+                        trades.push({
+                            entryDate: pos.entryDate,
+                            exitDate: currentCandle.date,
+                            type: pos.type,
+                            entryPrice: pos.entryPrice,
+                            exitPrice: exitPrice,
+                            quantity: pos.quantity,
+                            pnl: pnl,
+                            reason: exitReason
+                        });
+                        
+                        log(`Closed ${pos.type} position: ${exitReason} - P&L: ₹${pnl.toFixed(2)}`, 
+                            pnl > 0 ? 'success' : 'error');
+                        
+                        positions.splice(j, 1);
+                    }
+                }
+                
+                // Look for new entry signals
+                if (positions.length < params.maxPositions) {
+                    let signal = null;
+                    
+                    if (params.strategy === 'bos' || params.strategy === 'combined') {
+                        const bos = findStructureBreak(stockData, i, params.structurePeriod);
+                        if (bos) signal = bos;
+                    }
+                    
+                    if (params.strategy === 'ob' || params.strategy === 'combined') {
+                        const ob = findOrderBlock(stockData, i, params.obStrength);
+                        if (ob) signal = ob;
+                    }
+                    
+                    if (params.strategy === 'fvg' || params.strategy === 'combined') {
+                        const fvg = findFairValueGap(stockData, i);
+                        if (fvg) signal = fvg;
+                    }
+                    
+                    if (signal && i + 1 < stockData.length) {
+                        const nextCandle = stockData[i + 1];
+                        const entryPrice = params.entryType === 'next_open' ? 
+                            nextCandle.open : currentCandle.close;
+                        
+                        const stopLossPrice = signal.type === 'bullish' ? 
+                            entryPrice * (1 - params.stopLoss / 100) :
+                            entryPrice * (1 + params.stopLoss / 100);
+                        
+                        const takeProfitPrice = signal.type === 'bullish' ? 
+                            entryPrice * (1 + params.takeProfit / 100) :
+                            entryPrice * (1 - params.takeProfit / 100);
+                        
+                        const quantity = calculatePositionSize(
+                            capital, params.riskPerTrade, entryPrice, stopLossPrice
+                        );
+                        
+                        if (quantity > 0) {
+                            positions.push({
+                                entryDate: nextCandle.date,
+                                type: signal.type === 'bullish' ? 'long' : 'short',
+                                entryPrice: entryPrice,
+                                stopLoss: stopLossPrice,
+                                takeProfit: takeProfitPrice,
+                                quantity: quantity
+                            });
+                            
+                            log(`Opened ${signal.type === 'bullish' ? 'long' : 'short'} position at ₹${entryPrice.toFixed(2)}`, 'success');
+                        }
+                    }
+                }
+                
+                equity.push({ date: currentCandle.date, value: capital });
+            }
+            
+            // Calculate statistics
+            const totalTrades = trades.length;
+            const winningTrades = trades.filter(t => t.pnl > 0).length;
+            const losingTrades = trades.filter(t => t.pnl < 0).length;
+            const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
+            const totalPnl = trades.reduce((sum, t) => sum + t.pnl, 0);
+            const avgWin = winningTrades > 0 ? trades.filter(t => t.pnl > 0).reduce((sum, t) => sum + t.pnl, 0) / winningTrades : 0;
+            const avgLoss = losingTrades > 0 ? trades.filter(t => t.pnl < 0).reduce((sum, t) => sum + t.pnl, 0) / losingTrades : 0;
+            const profitFactor = Math.abs(avgLoss) > 0 ? avgWin / Math.abs(avgLoss) : 0;
+            const finalCapital = capital;
+            const totalReturn = ((finalCapital - params.initialCapital) / params.initialCapital) * 100;
+            
+            const maxDrawdown = calculateMaxDrawdown(equity);
+            
+            backtestResults = {
+                trades: trades,
+                stats: {
+                    totalTrades,
+                    winningTrades,
+                    losingTrades,
+                    winRate,
+                    totalPnl,
+                    avgWin,
+                    avgLoss,
+                    profitFactor,
+                    finalCapital,
+                    totalReturn,
+                    maxDrawdown
+                },
+                equity: equity
+            };
+            
+            displayResults();
+            log(`Backtest completed! Total trades: ${totalTrades}, Win rate: ${winRate.toFixed(2)}%`, 'success');
+        }
+        
+        function calculateMaxDrawdown(equity) {
+            let maxDrawdown = 0;
+            let peak = equity[0].value;
+            
+            for (let i = 1; i < equity.length; i++) {
+                if (equity[i].value > peak) {
+                    peak = equity[i].value;
+                }
+                const drawdown = (peak - equity[i].value) / peak * 100;
+                if (drawdown > maxDrawdown) {
+                    maxDrawdown = drawdown;
+                }
+            }
+            
+            return maxDrawdown;
+        }
+        
+        function displayResults() {
+            const results = document.getElementById('results');
+            results.style.display = 'block';
+            
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">₹${backtestResults.stats.finalCapital.toLocaleString()}</div>
+                    <div class="stat-label">Final Capital</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value ${backtestResults.stats.totalReturn >= 0 ? 'profit' : 'loss'}">
+                        ${backtestResults.stats.totalReturn.toFixed(2)}%
+                    </div>
+                    <div class="stat-label">Total Return</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${backtestResults.stats.totalTrades}</div>
+                    <div class="stat-label">Total Trades</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${backtestResults.stats.winRate.toFixed(2)}%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${backtestResults.stats.profitFactor.toFixed(2)}</div>
+                    <div class="stat-label">Profit Factor</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">${backtestResults.stats.maxDrawdown.toFixed(2)}%</div>
+                    <div class="stat-label">Max Drawdown</div>
+                </div>
+            `;
+            
+            const tradesTable = document.getElementById('tradesTable');
+            tradesTable.innerHTML = `
+                <h3>📋 Trade History</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Entry Date</th>
+                                <th>Exit Date</th>
+                                <th>Type</th>
+                                <th>Entry Price</th>
+                                <th>Exit Price</th>
+                                <th>Quantity</th>
+                                <th>P&L</th>
+                                <th>Reason</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${backtestResults.trades.map(trade => `
+                                <tr>
+                                    <td>${trade.entryDate.toDateString()}</td>
+                                    <td>${trade.exitDate.toDateString()}</td>
+                                    <td>${trade.type.toUpperCase()}</td>
+                                    <td>₹${trade.entryPrice.toFixed(2)}</td>
+                                    <td>₹${trade.exitPrice.toFixed(2)}</td>
+                                    <td>${trade.quantity}</td>
+                                    <td class="${trade.pnl >= 0 ? 'profit' : 'loss'}">
+                                        ₹${trade.pnl.toFixed(2)}
+                                    </td>
+                                    <td>${trade.reason}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+        
+        // Initialize log
+        log('SMC Backtester initialized', 'info');
+        log('Load your CSV file to begin backtesting', 'info');
+    </script>
+</body>
+</html>
